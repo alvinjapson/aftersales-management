@@ -114,7 +114,51 @@
           </table>
         </div>
       </section>
+      <!-- USER ACCESS MANAGEMENT -->
+      <section id="userAccessSection" class="hidden">
 
+        <h1>User Access Management</h1>
+        <p class="muted">
+          Manage employee access to the Spare Parts Management module.
+        </p>
+
+        <div class="inventory-toolbar">
+          <button
+            id="refreshUsersBtn"
+            class="btn"
+            type="button"
+            onclick="loadUsers()">
+            Refresh Users
+          </button>
+        </div>
+
+        <div id="usersStatus" class="hint" role="status">
+          Select User Access Management to load registered users.
+        </div>
+
+        <div class="table-wrap">
+          <table class="inventory-table">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Account Status</th>
+                <th>Spare Parts Access</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody id="usersTable">
+              <tr>
+                <td colspan="5" class="empty">
+                  User list has not been loaded.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
     </section>
   </div>
 
