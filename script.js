@@ -723,7 +723,41 @@ function filterSpareParts() {
 /* =========================================
    CREATE USER ACCOUNT
 ========================================= */
+async function changeAdminPassword(e) {
+  e.preventDefault();
 
+  const btn = document.getElementById("changePasswordBtn");
+  const message = document.getElementById("changePasswordMessage");
+
+  const currentPassword = document.getElementById("currentAdminPassword").value;
+  const newPassword = document.getElementById("newAdminPassword").value;
+  const confirmPassword = document.getElementById("confirmAdminPassword").value;
+
+  if (newPassword !== confirmPassword) {
+    message.textContent = "New passwords do not match.";
+    return;
+  }
+
+  btn.disabled = true;
+  message.textContent = "Changing password...";
+
+  try {
+    const result = await callServer("changePassword", {
+      token: sessionToken,
+      currentPassword: currentPassword,
+      newPassword: newPassword
+    });
+
+    message.textContent = result.message;
+    document.getElementById("changePasswordForm").reset();
+
+  } catch (error) {
+    message.textContent = error.message;
+
+  } finally {
+    btn.disabled = false;
+  }
+}
 async function createNewUser(e) {
 
   e.preventDefault();
@@ -921,6 +955,9 @@ document.addEventListener("DOMContentLoaded", () => {
 document.getElementById("createUserForm")
   .addEventListener("submit", createNewUser);
 
+document.getElementById("changePasswordForm")
+  .addEventListener("submit", changeAdminPassword);
+   
   document.getElementById("partSearch")
     .addEventListener("input", filterSpareParts);
 
