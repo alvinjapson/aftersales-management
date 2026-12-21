@@ -106,3 +106,183 @@ label { display: block; font-size: 13px; font-weight: 700; color: #496b61; margi
   .top { align-items: flex-start; }
   .modalbox { padding: 20px; }
 }
+
+/* =========================================
+   SPARE PARTS MANAGEMENT
+========================================= */
+
+.app-nav {
+  display: flex;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 25px;
+  padding-bottom: 12px;
+}
+
+.nav-btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 18px;
+  background: #edf5f1;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nav-btn:hover {
+  background: var(--green2);
+}
+
+.nav-btn.active {
+  background: var(--accent);
+  color: white;
+}
+
+.inventory-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  margin: 24px 0;
+}
+
+.summary-card {
+  background: #f5faf7;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.summary-card span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.summary-card strong {
+  font-size: 25px;
+  color: var(--accent);
+}
+
+.inventory-toolbar {
+  display: grid;
+  grid-template-columns: 1fr 190px auto;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.inventory-toolbar .field {
+  margin: 0;
+  min-width: 0;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 20px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+
+.inventory-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 750px;
+  background: white;
+  font-size: 13px;
+}
+
+.inventory-table th {
+  background: #edf5f1;
+  color: #496b61;
+  text-align: left;
+  padding: 14px 12px;
+  white-space: nowrap;
+}
+
+.inventory-table td {
+  padding: 13px 12px;
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.inventory-table tbody tr:hover {
+  background: #f8fbf9;
+}
+
+.stock-action {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: var(--accent);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.stock-action:hover {
+  background: #347461;
+}
+
+.stock-low {
+  color: #b05b36;
+  font-weight: 700;
+}
+
+.stock-ok {
+  color: #31745e;
+  font-weight: 700;
+}
+
+.inventory-table .empty {
+  padding: 25px;
+  text-align: center;
+  color: var(--muted);
+}
+
+#stockForm .field {
+  display: block;
+}
+
+#stockForm textarea {
+  resize: vertical;
+  font-family: Arial, sans-serif;
+}
+
+#stockMessage {
+  margin-bottom: 5px;
+}
+
+@media(max-width:700px) {
+  .inventory-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inventory-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .app-nav {
+    flex-direction: column;
+  }
+
+  .nav-btn {
+    width: 100%;
+    text-align: left;
+  }
+}
+
+@media(max-width:400px) {
+  .inventory-summary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .summary-card {
+    padding: 13px;
+  }
+
+  .summary-card strong {
+    font-size: 21px;
+  }
+}
