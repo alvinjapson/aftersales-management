@@ -1,10 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <base target="_blank">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aftersales Management | RMA Tracking</title>
+  <title>Aftersales Management | RMA & Spare Parts</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
@@ -14,7 +15,7 @@
       <div class="brand">
         <div>
           <h1>HYTERA - TCI</h1>
-          <div class="sub">RMA DOCUMENT TRACKING SYSTEM</div>
+          <div class="sub">AFTERSALES MANAGEMENT SYSTEM</div>
         </div>
       </div>
       <button id="logout" class="btn hidden" type="button" onclick="signOut()">Sign out</button>
@@ -22,7 +23,7 @@
 
     <section id="loginPanel" class="panel login">
       <h1>Welcome!</h1>
-      <p class="muted">Sign in to access RMA records and documents.</p>
+      <p class="muted">Sign in to access RMA records and spare parts inventory.</p>
       <form id="loginForm">
         <label for="username">Username</label>
         <input id="username" class="field" autocomplete="username" required>
@@ -34,17 +35,89 @@
     </section>
 
     <section id="appPanel" class="panel hidden">
-      <h1>RMA Search</h1>
-      <p class="muted">Search using an RMA number, serial number, or product model.</p>
-      <form id="searchForm" class="searchrow">
-        <input id="query" class="field" placeholder="Enter RMA number or serial number" minlength="2" required>
-        <button id="searchBtn" class="btn" type="submit">Search RMA</button>
-      </form>
-      <div id="status" class="hint" role="status">Enter at least two characters to search.</div>
-      <div id="results" class="results"></div>
+
+      <nav class="app-nav">
+        <button id="rmaTab" class="nav-btn active" type="button" onclick="showSection('rmaSection')">RMA Tracking</button>
+        <button id="sparePartsTab" class="nav-btn" type="button" onclick="showSection('sparePartsSection')">Spare Parts Management</button>
+      </nav>
+
+      <!-- RMA TRACKING -->
+      <section id="rmaSection">
+        <h1>RMA Search</h1>
+        <p class="muted">Search using an RMA number, serial number, or product model.</p>
+
+        <form id="searchForm" class="searchrow">
+          <input id="query" class="field" placeholder="Enter RMA number or serial number" minlength="2" required>
+          <button id="searchBtn" class="btn" type="submit">Search RMA</button>
+        </form>
+
+        <div id="status" class="hint" role="status">Enter at least two characters to search.</div>
+        <div id="results" class="results"></div>
+      </section>
+
+      <!-- SPARE PARTS MANAGEMENT -->
+      <section id="sparePartsSection" class="hidden">
+        <h1>Spare Parts Management</h1>
+        <p class="muted">Monitor inventory and manage stock transactions for Hytera and TCI.</p>
+
+        <div class="inventory-summary">
+          <div class="summary-card">
+            <span>Total Parts</span>
+            <strong id="totalParts">0</strong>
+          </div>
+          <div class="summary-card">
+            <span>Hytera Stock</span>
+            <strong id="hyteraStock">0</strong>
+          </div>
+          <div class="summary-card">
+            <span>TCI Stock</span>
+            <strong id="tciStock">0</strong>
+          </div>
+          <div class="summary-card">
+            <span>Low Stock Items</span>
+            <strong id="lowStock">0</strong>
+          </div>
+        </div>
+
+        <div class="inventory-toolbar">
+          <input id="partSearch" class="field" placeholder="Search part number or description">
+          <select id="categoryFilter" class="field">
+            <option value="">All Categories</option>
+            <option value="DMR">DMR</option>
+            <option value="POC">POC</option>
+            <option value="BWC">BWC</option>
+            <option value="Others">Others</option>
+            <option value="Uncategorized">Uncategorized</option>
+          </select>
+          <button id="refreshPartsBtn" class="btn" type="button" onclick="loadSpareParts()">Refresh</button>
+        </div>
+
+        <div id="sparePartsStatus" class="hint" role="status">Select Spare Parts Management to load inventory.</div>
+
+        <div class="table-wrap">
+          <table class="inventory-table">
+            <thead>
+              <tr>
+                <th>Part Number</th>
+                <th>Description</th>
+                <th>Hytera</th>
+                <th>TCI</th>
+                <th>Total</th>
+                <th>Category</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="sparePartsTable">
+              <tr><td colspan="7" class="empty">Inventory has not been loaded.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
     </section>
   </div>
 
+  <!-- RMA DETAILS MODAL -->
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <section class="modalbox">
       <div class="modalhead">
@@ -58,5 +131,53 @@
       <div id="downloadArea"></div>
     </section>
   </div>
+
+  <!-- STOCK TRANSACTION MODAL -->
+  <div id="stockModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="stockModalTitle">
+    <section class="modalbox">
+      <div class="modalhead">
+        <div>
+          <div class="sub">INVENTORY TRANSACTION</div>
+          <h1 id="stockModalTitle">Stock Movement</h1>
+        </div>
+        <button class="close" type="button" onclick="closeStockModal()" aria-label="Close transaction">×</button>
+      </div>
+
+      <form id="stockForm">
+        <input id="stockPartNumber" type="hidden">
+
+        <label>Part Number</label>
+        <input id="stockPartDisplay" class="field" readonly>
+
+        <label for="stockLocation">Inventory Location</label>
+        <select id="stockLocation" class="field" required>
+          <option value="Hytera">Hytera</option>
+          <option value="TCI">TCI</option>
+        </select>
+
+        <label for="stockMovementType">Movement Type</label>
+        <select id="stockMovementType" class="field" required>
+          <option value="Stock In">Stock In</option>
+          <option value="Stock Out">Stock Out</option>
+        </select>
+
+        <label for="stockQuantity">Quantity</label>
+        <input id="stockQuantity" class="field" type="number" min="1" step="1" required>
+
+        <label for="stockReference">Reference / RMA</label>
+        <input id="stockReference" class="field" placeholder="Optional reference">
+
+        <label for="stockPerson">Issued To / Received From</label>
+        <input id="stockPerson" class="field" placeholder="Optional">
+
+        <label for="stockRemarks">Remarks</label>
+        <textarea id="stockRemarks" class="field" rows="3" placeholder="Optional remarks"></textarea>
+
+        <button id="saveStockBtn" class="btn full" type="submit">Save Transaction</button>
+        <div id="stockMessage" class="message" role="status"></div>
+      </form>
+    </section>
+  </div>
+
 </body>
 </html>
