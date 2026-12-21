@@ -121,6 +121,48 @@
         <p class="muted">
           Manage employee access to the Spare Parts Management module.
         </p>
+      <!-- CHANGE ADMINISTRATOR PASSWORD -->
+      <div class="panel">
+        <h2>Change Administrator Password</h2>
+        <p class="muted">Update your administrator account password.</p>
+      
+        <form id="changePasswordForm">
+          <label for="currentAdminPassword">Current Password</label>
+          <input
+            id="currentAdminPassword"
+            class="field"
+            type="password"
+            placeholder="Enter current password"
+            required
+          >
+      
+          <label for="newAdminPassword">New Password</label>
+          <input
+            id="newAdminPassword"
+            class="field"
+            type="password"
+            minlength="8"
+            placeholder="Minimum 8 characters"
+            required
+          >
+      
+          <label for="confirmAdminPassword">Confirm New Password</label>
+          <input
+            id="confirmAdminPassword"
+            class="field"
+            type="password"
+            minlength="8"
+            placeholder="Re-enter new password"
+            required
+          >
+      
+          <button id="changePasswordBtn" class="btn" type="submit">
+            Change Password
+          </button>
+      
+          <div id="changePasswordMessage" class="message" role="status"></div>
+        </form>
+      </div>
       <!-- CREATE USER ACCOUNT -->
       <div class="panel">
         <h2>Create New User</h2>
