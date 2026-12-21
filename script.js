@@ -66,6 +66,14 @@ async function signIn(e) {
      currentRole = result.role;
      sparePartsAccess = result.sparePartsAccess;
 
+     const userAccessTab = document.getElementById("userAccessTab");
+     
+      if (currentRole === "Administrator") {
+        userAccessTab.classList.remove("hidden");
+      } else {
+        userAccessTab.classList.add("hidden");
+      }
+
     document.getElementById("loginPanel").classList.add("hidden");
     document.getElementById("appPanel").classList.remove("hidden");
     document.getElementById("logout").classList.remove("hidden");
@@ -107,6 +115,13 @@ async function signOut() {
   }
 
   sessionToken = "";
+   currentUsername = "";
+   currentRole = "";
+   sparePartsAccess = "Not Allowed";
+   
+   document.getElementById("userAccessTab").classList.add("hidden");
+   
+   showSection("rmaSection");
 
   document.getElementById("appPanel").classList.add("hidden");
   document.getElementById("logout").classList.add("hidden");
@@ -705,6 +720,149 @@ function filterSpareParts() {
 
 }
 
+/* =========================================
+   USER ACCESS MANAGEMENT
+========================================= */
+
+async function loadUsers() {
+
+  const table = document.getElementById("usersTable");
+  const status = document.getElementById("usersStatus");
+  const btn = document.getElementById("refreshUsersBtn");
+
+  status.textContent = "Loading registered users...";
+  btn.disabled = true;
+
+  try {
+
+    const users = await callServer("getUsers", {
+      token: sessionToken
+    });
+
+    table.innerHTML = "";
+
+    if (!users.length) {
+
+      table.innerHTML = `
+        <tr>
+          <td colspan="5" class="empty">No registered users found.</td>
+        </tr>
+      `;
+
+      status.textContent = "No registered users found.";
+      return;
+
+    }
+
+    users.forEach(user => {
+
+      const row = document.createElement("tr");
+
+      const usernameCell = document.createElement("td");
+      const roleCell = document.createElement("td");
+      const statusCell = document.createElement("td");
+      const accessCell = document.createElement("td");
+      const actionCell = document.createElement("td");
+
+      usernameCell.textContent = user.username;
+      roleCell.textContent = user.role;
+      statusCell.textContent = user.accountStatus;
+
+      const accessSelect = document.createElement("select");
+      accessSelect.className = "field";
+
+      ["Allowed", "Not Allowed"].forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        accessSelect.appendChild(option);
+      });
+
+      accessSelect.value = user.sparePartsAccess;
+
+      const saveButton = document.createElement("button");
+      saveButton.type = "button";
+      saveButton.className = "btn";
+      saveButton.textContent = "Save";
+
+      saveButton.addEventListener("click", () => {
+        updateUserAccess(user.username, accessSelect.value);
+      });
+
+      accessCell.appendChild(accessSelect);
+      actionCell.appendChild(saveButton);
+
+      row.append(
+        usernameCell,
+        roleCell,
+        statusCell,
+        accessCell,
+        actionCell
+      );
+
+      table.appendChild(row);
+
+    });
+
+    status.textContent =
+      users.length + " registered user(s) found.";
+
+  } catch (error) {
+
+    status.textContent = error.message;
+
+    if (error.message.toLowerCase().includes("session")) {
+      signOut();
+    }
+
+  } finally {
+
+    btn.disabled = false;
+
+  }
+
+}
+
+/* =========================================
+   UPDATE USER SPARE PARTS ACCESS
+========================================= */
+
+async function updateUserAccess(username, access) {
+
+  if (!confirm(
+    "Change Spare Parts Access for " + username +
+    " to " + access + "?"
+  )) {
+    return;
+  }
+
+  const status = document.getElementById("usersStatus");
+
+  status.textContent = "Updating user permission...";
+
+  try {
+
+    const result = await callServer("updateSparePartsAccess", {
+      token: sessionToken,
+      username: username,
+      access: access
+    });
+
+    status.textContent = result.message;
+
+    await loadUsers();
+
+  } catch (error) {
+
+    status.textContent = error.message;
+
+    if (error.message.toLowerCase().includes("session")) {
+      signOut();
+    }
+
+  }
+
+}
 
 /* =========================================
    INITIALIZE SPARE PARTS
