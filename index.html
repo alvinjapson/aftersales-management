@@ -121,7 +121,50 @@
         <p class="muted">
           Manage employee access to the Spare Parts Management module.
         </p>
-
+      <!-- CREATE USER ACCOUNT -->
+      <div class="panel">
+        <h2>Create New User</h2>
+        <p class="muted">Register a new employee account.</p>
+      
+        <form id="createUserForm">
+      
+          <label for="newUsername">Username</label>
+          <input
+            id="newUsername"
+            class="field"
+            type="text"
+            placeholder="Enter username"
+            required>
+      
+          <label for="newPassword">Temporary Password</label>
+          <input
+            id="newPassword"
+            class="field"
+            type="password"
+            minlength="8"
+            placeholder="Minimum 8 characters"
+            required>
+      
+          <label for="newUserRole">User Role</label>
+          <select id="newUserRole" class="field" required>
+            <option value="Employee">Employee</option>
+            <option value="Administrator">Administrator</option>
+          </select>
+      
+          <label for="newUserAccess">Spare Parts Access</label>
+          <select id="newUserAccess" class="field" required>
+            <option value="Not Allowed">Not Allowed</option>
+            <option value="Allowed">Allowed</option>
+          </select>
+      
+          <button id="createUserBtn" class="btn" type="submit">
+            Create User
+          </button>
+      
+          <div id="createUserMessage" class="message" role="status"></div>
+      
+        </form>
+      </div>
         <div class="inventory-toolbar">
           <button
             id="refreshUsersBtn"
