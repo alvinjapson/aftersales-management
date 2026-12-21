@@ -510,7 +510,13 @@ function renderSpareParts(parts) {
       <td class="tci-quantity"></td>
       <td class="${stockClass}">${total}</td>
       <td class="part-category"></td>
-      <td><button class="stock-action" type="button">Manage</button></td>
+      <td>
+        ${
+          sparePartsAccess === "Allowed" || currentRole === "Administrator"
+            ? '<button class="stock-action" type="button">Manage</button>'
+            : '<span class="muted">View Only</span>'
+        }
+      </td>
     `;
 
     row.querySelector(".part-number").textContent =
@@ -528,9 +534,13 @@ function renderSpareParts(parts) {
     row.querySelector(".part-category").textContent =
       part.category || "Uncategorized";
 
-    row.querySelector(".stock-action").addEventListener("click", () => {
-      openStockModal(part);
-    });
+    const manageButton = row.querySelector(".stock-action");
+
+      if (manageButton) {
+        manageButton.addEventListener("click", () => {
+          openStockModal(part);
+        });
+      }
 
     table.appendChild(row);
 
