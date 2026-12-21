@@ -348,3 +348,350 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
 });
+
+/* =========================================
+   SPARE PARTS MANAGEMENT
+========================================= */
+
+let sparePartsData = [];
+let selectedStockPart = null;
+
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+function showSection(sectionId) {
+
+  document.getElementById("rmaSection").classList.add("hidden");
+  document.getElementById("sparePartsSection").classList.add("hidden");
+
+  document.getElementById("rmaTab").classList.remove("active");
+  document.getElementById("sparePartsTab").classList.remove("active");
+
+  document.getElementById(sectionId).classList.remove("hidden");
+
+  if (sectionId === "rmaSection") {
+    document.getElementById("rmaTab").classList.add("active");
+  }
+
+  if (sectionId === "sparePartsSection") {
+    document.getElementById("sparePartsTab").classList.add("active");
+    loadSpareParts();
+  }
+
+}
+
+
+/* =========================================
+   LOAD SPARE PARTS
+========================================= */
+
+async function loadSpareParts() {
+
+  const status = document.getElementById("sparePartsStatus");
+  const table = document.getElementById("sparePartsTable");
+  const btn = document.getElementById("refreshPartsBtn");
+
+  status.textContent = "Loading spare parts inventory...";
+  btn.disabled = true;
+
+  try {
+
+    const query = document.getElementById("partSearch").value.trim();
+    const category = document.getElementById("categoryFilter").value;
+
+    sparePartsData = await callServer("getSpareParts", {
+      token: sessionToken,
+      query: query,
+      category: category
+    });
+
+    updateInventorySummary(sparePartsData);
+    renderSpareParts(sparePartsData);
+
+    status.textContent =
+      sparePartsData.length + " spare part record(s) found.";
+
+  } catch (error) {
+
+    status.textContent = error.message;
+
+    table.innerHTML =
+      '<tr><td colspan="7" class="empty">Unable to load inventory.</td></tr>';
+
+    if (error.message.toLowerCase().includes("session")) {
+      signOut();
+    }
+
+  } finally {
+
+    btn.disabled = false;
+
+  }
+
+}
+
+
+/* =========================================
+   INVENTORY SUMMARY
+========================================= */
+
+function updateInventorySummary(parts) {
+
+  const totalHytera = parts.reduce(
+    (sum, part) => sum + Number(part.hyteraQuantity || 0), 0
+  );
+
+  const totalTCI = parts.reduce(
+    (sum, part) => sum + Number(part.tciQuantity || 0), 0
+  );
+
+  const lowStockItems = parts.filter(part => {
+
+    const minimum = Number(part.minimumStock || 0);
+    const total = Number(part.totalQuantity || 0);
+
+    return minimum > 0 && total <= minimum;
+
+  }).length;
+
+  document.getElementById("totalParts").textContent = parts.length;
+
+  document.getElementById("hyteraStock").textContent = totalHytera;
+
+  document.getElementById("tciStock").textContent = totalTCI;
+
+  document.getElementById("lowStock").textContent = lowStockItems;
+
+}
+
+
+/* =========================================
+   DISPLAY INVENTORY TABLE
+========================================= */
+
+function renderSpareParts(parts) {
+
+  const table = document.getElementById("sparePartsTable");
+
+  table.innerHTML = "";
+
+  if (!parts.length) {
+
+    table.innerHTML =
+      '<tr><td colspan="7" class="empty">No spare parts found.</td></tr>';
+
+    return;
+
+  }
+
+  parts.forEach(part => {
+
+    const row = document.createElement("tr");
+
+    const total = Number(part.totalQuantity || 0);
+    const minimum = Number(part.minimumStock || 0);
+
+    const stockClass =
+      minimum > 0 && total <= minimum
+        ? "stock-low"
+        : "stock-ok";
+
+    row.innerHTML = `
+      <td class="part-number"></td>
+      <td class="part-description"></td>
+      <td class="hytera-quantity"></td>
+      <td class="tci-quantity"></td>
+      <td class="${stockClass}">${total}</td>
+      <td class="part-category"></td>
+      <td><button class="stock-action" type="button">Manage</button></td>
+    `;
+
+    row.querySelector(".part-number").textContent =
+      part.partNumber || "";
+
+    row.querySelector(".part-description").textContent =
+      part.description || "";
+
+    row.querySelector(".hytera-quantity").textContent =
+      Number(part.hyteraQuantity || 0);
+
+    row.querySelector(".tci-quantity").textContent =
+      Number(part.tciQuantity || 0);
+
+    row.querySelector(".part-category").textContent =
+      part.category || "Uncategorized";
+
+    row.querySelector(".stock-action").addEventListener("click", () => {
+      openStockModal(part);
+    });
+
+    table.appendChild(row);
+
+  });
+
+}
+
+
+/* =========================================
+   OPEN STOCK TRANSACTION
+========================================= */
+
+function openStockModal(part) {
+
+  selectedStockPart = part;
+
+  document.getElementById("stockForm").reset();
+
+  document.getElementById("stockPartNumber").value =
+    part.partNumber;
+
+  document.getElementById("stockPartDisplay").value =
+    part.partNumber + " - " + part.description;
+
+  document.getElementById("stockMessage").textContent = "";
+
+  document.getElementById("stockModal").classList.remove("hidden");
+
+}
+
+
+/* =========================================
+   CLOSE STOCK MODAL
+========================================= */
+
+function closeStockModal() {
+
+  document.getElementById("stockModal").classList.add("hidden");
+
+  selectedStockPart = null;
+
+}
+
+
+/* =========================================
+   SAVE STOCK TRANSACTION
+========================================= */
+
+async function saveStockMovement(e) {
+
+  e.preventDefault();
+
+  if (!selectedStockPart) {
+    return;
+  }
+
+  const btn = document.getElementById("saveStockBtn");
+  const message = document.getElementById("stockMessage");
+
+  btn.disabled = true;
+  message.textContent = "Saving stock transaction...";
+
+  const movement = {
+
+    partNumber: selectedStockPart.partNumber,
+
+    location: document.getElementById("stockLocation").value,
+
+    movementType: document.getElementById("stockMovementType").value,
+
+    quantity: Number(document.getElementById("stockQuantity").value),
+
+    reference: document.getElementById("stockReference").value.trim(),
+
+    issuedTo: document.getElementById("stockPerson").value.trim(),
+
+    performedBy: document.getElementById("username").value.trim(),
+
+    remarks: document.getElementById("stockRemarks").value.trim()
+
+  };
+
+  try {
+
+    const result = await callServer("recordStockMovement", {
+      token: sessionToken,
+      movement: movement
+    });
+
+    message.textContent =
+      "Transaction saved successfully. Updated quantity: " +
+      result.newQuantity;
+
+    await loadSpareParts();
+
+    setTimeout(() => {
+      closeStockModal();
+    }, 1000);
+
+  } catch (error) {
+
+    message.textContent = error.message;
+
+  } finally {
+
+    btn.disabled = false;
+
+  }
+
+}
+
+
+/* =========================================
+   INVENTORY SEARCH AND FILTER
+========================================= */
+
+function filterSpareParts() {
+
+  const query = document.getElementById("partSearch")
+    .value.trim().toLowerCase();
+
+  const category = document.getElementById("categoryFilter").value;
+
+  const filtered = sparePartsData.filter(part => {
+
+    const matchesQuery =
+      String(part.partNumber || "").toLowerCase().includes(query) ||
+      String(part.description || "").toLowerCase().includes(query);
+
+    const matchesCategory =
+      !category || part.category === category;
+
+    return matchesQuery && matchesCategory;
+
+  });
+
+  updateInventorySummary(filtered);
+  renderSpareParts(filtered);
+
+  document.getElementById("sparePartsStatus").textContent =
+    filtered.length + " matching spare part record(s).";
+
+}
+
+
+/* =========================================
+   INITIALIZE SPARE PARTS
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  document.getElementById("stockForm")
+    .addEventListener("submit", saveStockMovement);
+
+  document.getElementById("partSearch")
+    .addEventListener("input", filterSpareParts);
+
+  document.getElementById("categoryFilter")
+    .addEventListener("change", filterSpareParts);
+
+  document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+      closeStockModal();
+    }
+
+  });
+
+});
