@@ -721,6 +721,51 @@ function filterSpareParts() {
 }
 
 /* =========================================
+   CREATE USER ACCOUNT
+========================================= */
+
+async function createNewUser(e) {
+
+  e.preventDefault();
+
+  const btn = document.getElementById("createUserBtn");
+  const message = document.getElementById("createUserMessage");
+
+  const userData = {
+    username: document.getElementById("newUsername").value.trim(),
+    password: document.getElementById("newPassword").value,
+    role: document.getElementById("newUserRole").value,
+    sparePartsAccess: document.getElementById("newUserAccess").value
+  };
+
+  btn.disabled = true;
+  message.textContent = "Creating user account...";
+
+  try {
+
+    const result = await callServer("createUser", {
+      token: sessionToken,
+      userData: userData
+    });
+
+    message.textContent = result.message;
+
+    document.getElementById("createUserForm").reset();
+
+    await loadUsers();
+
+  } catch (error) {
+
+    message.textContent = error.message;
+
+  } finally {
+
+    btn.disabled = false;
+
+  }
+
+}
+/* =========================================
    USER ACCESS MANAGEMENT
 ========================================= */
 
@@ -872,6 +917,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("stockForm")
     .addEventListener("submit", saveStockMovement);
+   
+document.getElementById("createUserForm")
+  .addEventListener("submit", createNewUser);
 
   document.getElementById("partSearch")
     .addEventListener("input", filterSpareParts);
