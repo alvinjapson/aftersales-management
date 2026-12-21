@@ -368,25 +368,45 @@ let selectedStockPart = null;
 
 function showSection(sectionId) {
 
-  document.getElementById("rmaSection").classList.add("hidden");
-  document.getElementById("sparePartsSection").classList.add("hidden");
+  const sections = [
+    "rmaSection",
+    "sparePartsSection",
+    "userAccessSection"
+  ];
 
-  document.getElementById("rmaTab").classList.remove("active");
-  document.getElementById("sparePartsTab").classList.remove("active");
+  const tabs = [
+    "rmaTab",
+    "sparePartsTab",
+    "userAccessTab"
+  ];
+
+  sections.forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+
+  tabs.forEach(id => {
+    document.getElementById(id).classList.remove("active");
+  });
 
   document.getElementById(sectionId).classList.remove("hidden");
 
-  if (sectionId === "rmaSection") {
-    document.getElementById("rmaTab").classList.add("active");
-  }
+  const tabMap = {
+    rmaSection: "rmaTab",
+    sparePartsSection: "sparePartsTab",
+    userAccessSection: "userAccessTab"
+  };
+
+  document.getElementById(tabMap[sectionId]).classList.add("active");
 
   if (sectionId === "sparePartsSection") {
-    document.getElementById("sparePartsTab").classList.add("active");
     loadSpareParts();
   }
 
-}
+  if (sectionId === "userAccessSection") {
+    loadUsers();
+  }
 
+}
 
 /* =========================================
    LOAD SPARE PARTS
