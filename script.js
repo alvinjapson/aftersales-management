@@ -6,7 +6,9 @@
 const API_URL = "https://aftersales-management.alvinjapson.workers.dev";
 
 let sessionToken = "";
-
+let currentUsername = "";
+let currentRole = "";
+let sparePartsAccess = "Not Allowed";
 
 /* =========================================
    SERVER COMMUNICATION
@@ -60,6 +62,9 @@ async function signIn(e) {
     });
 
     sessionToken = result.token;
+     currentUsername = result.username;
+     currentRole = result.role;
+     sparePartsAccess = result.sparePartsAccess;
 
     document.getElementById("loginPanel").classList.add("hidden");
     document.getElementById("appPanel").classList.remove("hidden");
